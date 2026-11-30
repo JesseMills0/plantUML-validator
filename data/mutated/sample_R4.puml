@@ -1,0 +1,30 @@
+@startuml
+
+entity Customer {
+  * customer_id : int <<PK>>
+  --
+  name : varchar(80)
+}
+
+entity Order {
+  * order_id : int <<PK>>
+  --
+  * customer_id : varchar(255) <<FK>>
+  description : varchar(120)
+}
+
+entity Product {
+  * product_id : int <<PK>>
+  --
+  name : varchar(80)
+}
+
+entity OrderProduct {
+  * order_id : int <<PK>> <<FK>>
+  * product_id : int <<PK>> <<FK>>
+}
+
+Customer ||--o{ Order
+Order ||--o{ OrderProduct
+Product ||--o{ OrderProduct
+@enduml

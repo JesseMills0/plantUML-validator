@@ -1,0 +1,59 @@
+{
+  "variants": [
+    {
+      "source": "sample.puml",
+      "file": "sample_R1.puml",
+      "rule_id": "R1"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R2.puml",
+      "rule_id": "R2"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R3.puml",
+      "rule_id": "R3"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R4.puml",
+      "rule_id": "R4"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R5.puml",
+      "rule_id": "R5"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R6.puml",
+      "rule_id": "R6"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R7.puml",
+      "rule_id": "R7"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R8.puml",
+      "rule_id": "R8"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R9.puml",
+      "rule_id": "R9"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R10.puml",
+      "rule_id": "R10"
+    },
+    {
+      "source": "sample.puml",
+      "file": "sample_R11.puml",
+      "rule_id": "R11"
+    }
+  ]
+}
