@@ -29,7 +29,7 @@ Update this checklist as pieces land. Put your name next to anything you claim.
 - [x] Rule definitions and strict/lenient configurations (owner: Jesse)
 - [ ] YAML config loader: read a preset, check every enabled ID exists in `rules.yaml` and in the registry, return the list of IDs (owner: Tyler)
 - [x] Rules R1 to R6, one file each in `validator/rules/`, plus the registry (owner: Jesse)
-- [ ] `validator/validate.py`: run the enabled rules on a model and return the violations (only validate R7-R11 if time allows) (owner: Tyler)
+- [x] `validator/validate.py`: load lenient/strict presets and run all enabled rules on a model (owner: Tyler)
 - [ ] `validator/cli.py` and `__main__.py`: command-line entry point (owner: Maxime)
 - [ ] Tests: parser tests and one test file per rule in `tests/` (owner: Jacob)
 - [ ] `tools/generate_diagrams.py`: generate valid diagrams (owner: Jacob)

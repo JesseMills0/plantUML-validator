@@ -1,0 +1,42 @@
+@startuml
+' Crow's foot notation ER diagram
+hide circle
+skinparam linetype ortho
+
+entity customer {
+  *customer_id : int <<PK>>
+  --
+  *first_name : varchar(50)
+  *last_name : varchar(50)
+  *email : varchar(100)
+  phone : varchar(20)
+}
+
+entity order {
+  *order_id : int <<PK>>
+  --
+  *customer_id : int <<FK>>
+  *order_date : date
+  *status : varchar(20)
+}
+
+entity order_item {
+  *order_id : int <<PK, FK>>
+  *product_id : int <<PK, FK>>
+  --
+  *quantity : int
+  *unit_price : decimal(10,2)
+}
+
+entity product {
+  *product_id : int <<PK>>
+  --
+  *name : varchar(100)
+  description : text
+  *price : decimal(10,2)
+}
+
+customer ||--o{ order : places
+order ||--o{ order_item : contains
+product ||--o{ order_item : "appears in"
+@enduml
