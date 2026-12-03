@@ -6,6 +6,7 @@ rule catalog are read from ``results/config`` relative to this module.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -41,7 +42,7 @@ def load_preset(preset: str) -> list[str]:
         ValueError: If the preset name is unknown or its configuration is
             malformed, duplicated, or references a missing/unimplemented rule.
         OSError: If a preset or the rule catalog cannot be read.
-        yaml.YAMLError: If either YAML file cannot be parsed.
+        yaml.YAMLError: If either file cannot be parsed.
     """
     if preset not in _PRESETS:
         choices = ", ".join(sorted(_PRESETS))
@@ -88,6 +89,24 @@ def load_preset(preset: str) -> list[str]:
     return enabled.copy()
 
 
+def validate_rules(
+    model: DiagramModel,
+    enabled_rule_ids: Iterable[str],
+) -> list[Violation]:
+    """Run an explicit list of rules in order and return their violations."""
+    violations: list[Violation] = []
+    for rule_id in enabled_rule_ids:
+        try:
+            check = RULES[rule_id]
+        except KeyError:
+            known = ", ".join(RULES)
+            raise ValueError(
+                f"unknown rule {rule_id!r} (implemented rules: {known})"
+            ) from None
+        violations.extend(check(model))
+    return violations
+
+
 def validate(model: DiagramModel, preset: str = "strict") -> list[Violation]:
     """Run a preset's rules against a parsed diagram.
 
@@ -105,9 +124,6 @@ def validate(model: DiagramModel, preset: str = "strict") -> list[Violation]:
     Raises:
         ValueError: If the preset is unknown or its configuration is invalid.
         OSError: If a preset or the rule catalog cannot be read.
-        yaml.YAMLError: If either YAML file cannot be parsed.
+        yaml.YAMLError: If either file cannot be parsed.
     """
-    violations: list[Violation] = []
-    for rule_id in load_preset(preset):
-        violations.extend(RULES[rule_id](model))
-    return violations
+    return validate_rules(model, load_preset(preset))

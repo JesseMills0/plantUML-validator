@@ -12,12 +12,12 @@ from validator.model import Attribute, Cardinality, DiagramModel, Entity, Relati
 from validator.parser import parse_file
 from validator.rules import RULES
 from validator.rules._common import parent_and_child, referenced_entity
-from validator.validate import validate
+from validator.validate import validate_rules
 from validator.writer import write_puml
 
 
 def _rule_ids(model: DiagramModel) -> list[str]:
-    return [violation.rule_id for violation in validate(model, RULES)]
+    return [violation.rule_id for violation in validate_rules(model, RULES)]
 
 
 def _mutation_candidates(

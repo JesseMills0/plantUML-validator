@@ -12,7 +12,7 @@ import yaml
 
 from validator.parser import ParseError, parse_file
 from validator.rules import RULES
-from validator.validate import validate
+from validator.validate import validate_rules
 
 
 @dataclass(frozen=True)
@@ -106,7 +106,7 @@ def evaluate(
             try:
                 actual = tuple(
                     violation.rule_id
-                    for violation in validate(parse_file(path), enabled)
+                    for violation in validate_rules(parse_file(path), enabled)
                 )
                 error = None
             except (OSError, ParseError) as exception:
@@ -133,7 +133,7 @@ def evaluate(
             try:
                 actual = tuple(
                     violation.rule_id
-                    for violation in validate(parse_file(path), enabled)
+                    for violation in validate_rules(parse_file(path), enabled)
                 )
                 error = None
             except (OSError, ParseError) as exception:
