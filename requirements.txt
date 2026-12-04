@@ -1,4 +1,2 @@
 pyyaml
 pytest
-matplotlib
-pandas
