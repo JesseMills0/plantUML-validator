@@ -59,7 +59,8 @@ Things to know about the parser:
 
 ## Install
 
-Requires Python 3.12 or newer (the model uses `typing.override`).
+Requires Python 3.10 or newer. The model uses `typing.override`, with a
+`typing_extensions` fallback for Python versions before 3.12.
 
 ```bash
 python -m venv .venv
@@ -165,8 +166,8 @@ Safety net: after mutating, run all rules and keep the diagram only if exactly t
 | `validator/`       | The tool: `model.py`, `parser.py`, `writer.py`, `validate.py`, `cli.py`, `__main__.py` |
 | `validator/rules/` | One rule per file, plus the registry                                                   |
 | `configs/`         | Rule catalog and the lenient and strict presets (YAML)                                 |
-| `tools/`           | Experiment scripts: generate, mutate, evaluate                                         |
+| `tools/`           | Diagram generation and error-injection scripts                                        |
 | `data/valid/`      | Generated valid diagrams                                                               |
 | `data/mutated/`    | Mutated diagrams and ground truth                                                      |
-| `results/`         | Evaluation output                                                                      |
+| `results/`         | Configuration and output artifacts                                                     |
 | `tests/`           | Parser tests and one test file per rule                                                |
