@@ -101,11 +101,11 @@ A **relationship is one-to-many** if exactly one end is many. The many-end entit
 | R4  | **FK type mismatch.** FK type differs from the PK it references (ignore case and spaces). Skip FKs with no `references`.                                                                                 | lenient + strict |
 | R5  | **Many-to-many with no junction.** A relationship where both ends are many.                                                                                                                              | strict           |
 | R6  | **Mandatory cycle.** A requires B if the marker at B's end is mandatory (`\|\|`, `}\|`, `\|{`). Flag each cycle of requirements, including a self-relationship with a mandatory end.                     | strict           |
-| R7  | _(optional)_ **FK marker contradicts relationship.** For an FK in the child of a one-to-many: parent end `\|\|` means the FK needs `*`; parent end `\|o` means it must not have `*`.                     | strict           |
-| R8  | _(optional)_ **Duplicate relationship.** Two relationships between the same two entities with identical cardinalities (either direction).                                                                | strict           |
-| R9  | _(optional)_ **Orphan entity.** Entity in no relationship (only when the diagram has 2 or more entities).                                                                                                | strict           |
-| R10 | _(optional)_ **PK not mandatory.** PK attribute without the `*` marker.                                                                                                                                  | strict           |
-| R11 | _(optional)_ **Duplicate attribute name.** Two attributes with the same name in one entity.                                                                                                              | strict           |
+| R7  | **FK marker contradicts relationship.** For an FK in the child of a one-to-many: parent end `\|\|` means the FK needs `*`; parent end `\|o` means it must not have `*`.                     | strict           |
+| R8  | **Duplicate relationship.** Two relationships between the same two entities with identical cardinalities (either direction).                                                                | strict           |
+| R9  | **Orphan entity.** Entity in no relationship (only when the diagram has 2 or more entities).                                                                                                | strict           |
+| R10 | **PK not mandatory.** PK attribute without the `*` marker.                                                                                                                                  | strict           |
+| R11 | **Duplicate attribute name.** Two attributes with the same name in one entity.                                                                                                              | strict           |
 
 The same information lives in `configs/rules.yaml`, which is the source for severities.
 
