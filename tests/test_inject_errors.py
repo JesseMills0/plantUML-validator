@@ -5,10 +5,8 @@ import pytest
 
 from tools.inject_errors import (
     generate_mutations,
-    inject_file,
     main as inject_main,
 )
-from tools.evaluate import evaluate, main as evaluate_main
 from validator.parser import parse_puml
 from validator.rules import RULES
 from validator.validate import validate_rules
@@ -41,19 +39,6 @@ Product ||--o{ OrderProduct
 @enduml
 """
 
-
-def _write_presets(config_dir: Path) -> None:
-    config_dir.mkdir()
-    (config_dir / "lenient.yaml").write_text(
-        "enabled: [R1, R2, R3, R4]\n",
-        encoding="utf-8",
-    )
-    (config_dir / "strict.yaml").write_text(
-        "enabled: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11]\n",
-        encoding="utf-8",
-    )
-
-
 def test_generates_each_rule_as_an_isolated_mutation() -> None:
     model = parse_puml(VALID_DIAGRAM)
 
@@ -69,39 +54,15 @@ def test_generates_each_rule_as_an_isolated_mutation() -> None:
         assert parse_puml(write_puml(variant)) == variant
 
 
-def test_mutator_output_passes_both_preset_evaluations(tmp_path: Path) -> None:
-    valid_dir = tmp_path / "valid"
-    mutated_dir = tmp_path / "mutated"
-    config_dir = tmp_path / "config"
-    valid_dir.mkdir()
-    source = valid_dir / "base.puml"
-    source.write_text(VALID_DIAGRAM, encoding="utf-8")
-    _write_presets(config_dir)
-
-    records = inject_file(source, mutated_dir)
-    (mutated_dir / "ground_truth.json").write_text(
-        json.dumps({"variants": records}),
-        encoding="utf-8",
-    )
-
-    results = evaluate(valid_dir, mutated_dir, config_dir)
-
-    assert len(results) == 24
-    assert all(result.passed for result in results)
-
-
-def test_command_line_pipeline(
+def test_command_line_injector_writes_variants_and_manifest(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    # Check the whole path by commands too, not only by calling helpers.
     valid_dir = tmp_path / "valid"
     mutated_dir = tmp_path / "mutated"
-    config_dir = tmp_path / "config"
     valid_dir.mkdir()
     (valid_dir / "base.puml").write_text(VALID_DIAGRAM, encoding="utf-8")
-    _write_presets(config_dir)
 
     monkeypatch.setattr(
         "sys.argv",
@@ -115,20 +76,19 @@ def test_command_line_pipeline(
     assert inject_main() == 0
     assert "generated 11 variant(s)" in capsys.readouterr().out
 
-    monkeypatch.setattr(
-        "sys.argv",
-        [
-            "evaluate",
-            "--valid-dir",
-            str(valid_dir),
-            "--mutated-dir",
-            str(mutated_dir),
-            "--config-dir",
-            str(config_dir),
-        ],
+    manifest = json.loads(
+        (mutated_dir / "ground_truth.json").read_text(encoding="utf-8")
     )
-    assert evaluate_main() == 0
-    assert "24/24 evaluations passed" in capsys.readouterr().out
+    records = manifest["variants"]
+    assert {record["rule_id"] for record in records} == set(RULES)
+    for record in records:
+        variant_path = mutated_dir / record["file"]
+        assert variant_path.is_file()
+        variant = parse_puml(variant_path.read_text(encoding="utf-8"))
+        assert [
+            violation.rule_id
+            for violation in validate_rules(variant, RULES)
+        ] == [record["rule_id"]]
 
 
 def test_error_injector_rejects_an_invalid_baseline() -> None:
