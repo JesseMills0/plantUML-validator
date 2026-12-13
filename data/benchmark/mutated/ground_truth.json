@@ -1,0 +1,169 @@
+{
+  "variants": [
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R1.puml",
+      "rule_id": "R1"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R2.puml",
+      "rule_id": "R2"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R3.puml",
+      "rule_id": "R3"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R4.puml",
+      "rule_id": "R4"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R5.puml",
+      "rule_id": "R5"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R6.puml",
+      "rule_id": "R6"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R7.puml",
+      "rule_id": "R7"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R8.puml",
+      "rule_id": "R8"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R9.puml",
+      "rule_id": "R9"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R10.puml",
+      "rule_id": "R10"
+    },
+    {
+      "source": "clinic.puml",
+      "file": "clinic_R11.puml",
+      "rule_id": "R11"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R1.puml",
+      "rule_id": "R1"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R2.puml",
+      "rule_id": "R2"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R3.puml",
+      "rule_id": "R3"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R4.puml",
+      "rule_id": "R4"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R5.puml",
+      "rule_id": "R5"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R6.puml",
+      "rule_id": "R6"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R7.puml",
+      "rule_id": "R7"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R8.puml",
+      "rule_id": "R8"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R9.puml",
+      "rule_id": "R9"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R10.puml",
+      "rule_id": "R10"
+    },
+    {
+      "source": "library.puml",
+      "file": "library_R11.puml",
+      "rule_id": "R11"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R1.puml",
+      "rule_id": "R1"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R2.puml",
+      "rule_id": "R2"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R3.puml",
+      "rule_id": "R3"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R4.puml",
+      "rule_id": "R4"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R5.puml",
+      "rule_id": "R5"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R6.puml",
+      "rule_id": "R6"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R7.puml",
+      "rule_id": "R7"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R8.puml",
+      "rule_id": "R8"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R9.puml",
+      "rule_id": "R9"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R10.puml",
+      "rule_id": "R10"
+    },
+    {
+      "source": "marketplace.puml",
+      "file": "marketplace_R11.puml",
+      "rule_id": "R11"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+@startuml
+
+entity Customer {
+  * customer_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity Invoice {
+  * invoice_id : int <<PK>>
+  --
+  customer_id : varchar(255) <<FK>>
+  issued_on : date
+}
+
+entity Product {
+  * product_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity InvoiceLine {
+  * invoice_id : int <<PK>> <<FK>>
+  * product_id : int <<PK>> <<FK>>
+  --
+  quantity : int
+}
+
+Customer |o--o{ Invoice
+Invoice ||--o{ InvoiceLine
+Product ||--o{ InvoiceLine
+@enduml

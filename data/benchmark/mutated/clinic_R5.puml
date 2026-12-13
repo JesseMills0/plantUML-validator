@@ -1,0 +1,24 @@
+@startuml
+
+entity Clinic {
+  * clinic_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity Physician {
+  * physician_id : int <<PK>>
+  --
+  clinic_id : int <<FK>>
+  specialty : varchar(80)
+}
+
+entity Patient {
+  * patient_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+Clinic |o--o{ Physician
+Physician }o--o{ Patient
+@enduml

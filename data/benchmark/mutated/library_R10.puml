@@ -1,0 +1,32 @@
+@startuml
+
+entity Publisher {
+  publisher_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity Book {
+  * book_id : int <<PK>>
+  --
+  * publisher_id : int <<FK>>
+  isbn : varchar(13)
+}
+
+entity Author {
+  * author_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity BookAuthor {
+  * book_id : int <<PK>> <<FK>>
+  * author_id : int <<PK>> <<FK>>
+  --
+  contribution : varchar(30)
+}
+
+Publisher ||--o{ Book
+Book ||--o{ BookAuthor
+Author ||--o{ BookAuthor
+@enduml

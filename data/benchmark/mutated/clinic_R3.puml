@@ -1,0 +1,31 @@
+@startuml
+
+entity Clinic {
+  * clinic_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity Physician {
+  * physician_id : int <<PK>>
+  --
+  specialty : varchar(80)
+}
+
+entity Patient {
+  * patient_id : int <<PK>>
+  --
+  name : varchar(100)
+}
+
+entity Appointment {
+  * physician_id : int <<PK>> <<FK>>
+  * patient_id : int <<PK>> <<FK>>
+  --
+  scheduled_at : datetime
+}
+
+Clinic |o--o{ Physician
+Physician ||--o{ Appointment
+Patient ||--o{ Appointment
+@enduml
