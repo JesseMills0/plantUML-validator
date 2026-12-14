@@ -1,5 +1,3 @@
 pyyaml
 pytest
 typing_extensions
-matplotlib
-pandas

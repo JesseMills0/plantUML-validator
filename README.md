@@ -1,31 +1,26 @@
 # ER Diagram Validator
 
-## Overview
+A command-line static analyzer for PlantUML entity-relationship (ER) diagrams. It parses a `.puml` file into an in-memory object model, checks it against a configurable set of design rules, and prints violations along with a `PASS` or `FAIL` result.
 
-A command-line tool that reads a PlantUML ER diagram, checks it against a set of design rules, and prints the violations it finds. Two presets control which rules run:
+Two built-in presets control which rules run:
+- `lenient`: core key and relationship checks (`R1`–`R4`)
+- `strict`: all eleven rules (`R1`–`R11`), adding structural, cardinality, cycle, marker, duplicate, and orphan checks
 
-- **lenient**: core key and relationship consistency rules (R1 to R4)
-- **strict**: the lenient rules plus stricter checks (R5, R6, and any optional rules we finish)
-
-The tool is evaluated on valid diagrams and on diagrams with one deliberately injected error each, comparing how the two presets do.
-
-How it works:
-
-```txt
-diagram.puml --> parser --> DiagramModel --> enabled rules --> violations --> printed + PASS/FAIL
-                                               ^
-                                      preset (configs/*.yaml)
+```text
+diagram.puml --> parser --> DiagramModel --> enabled rules --> violations --> CLI output + exit code
+                                              ^
+                                    results/config/*.yaml
 ```
 
-## Input format
+## Input Format
 
-Input is one PlantUML ER diagram per file, using a defined subset of syntax. Anything outside the subset raises a `ParseError` with a 1-based line number.
+The parser handles one PlantUML ER diagram per file using a subset of crow's-foot ER syntax. Anything outside this subset raises a `ParseError` with a 1-based line number.
 
-- Wrapper: `@startuml` ... `@enduml`
-- Ignored: lines starting with `'` (comments), and `title`, `skinparam`, `hide`, `show`, and layout direction lines
+- Wrapper: `@startuml` ... `@enduml` (one diagram per file)
+- Ignored lines: blank lines, `'` comments, `--` attribute separators, and visual/layout lines (`title`, `skinparam`, `hide`, `show`, `left to right direction`, `top to bottom direction`)
 - Entities: `entity Name { ... }` or `entity Name {}`
-- Attributes: `[*] name : type [<<PK>>] [<<FK>>]`. A leading `*` means mandatory. `--` lines are ignored. Stereotypes can be separate (`<<PK>> <<FK>>`) or comma-separated (`<<PK, FK>>`).
-- Relationships: `Left <left><right> Right [: label]` using crow's-foot symbols, joined by `--` (or `..`)
+- Attributes: `[*] name : type [<<PK>>] [<<FK>>]`. A leading `*` marks a mandatory attribute. Stereotypes can be separate (`<<PK>> <<FK>>`) or comma-separated (`<<PK, FK>>`).
+- Relationships: `Left <left_card>--<right_card> Right [: label]` (also supporting `..` instead of `--`) using crow's-foot markers:
 
 | Cardinality  | Left end | Right end |
 | ------------ | -------- | --------- |
@@ -51,16 +46,13 @@ Customer ||--o{ Order : places
 @enduml
 ```
 
-Things to know about the parser:
+A few parser details to keep in mind:
+- PlantUML crow's-foot syntax does not explicitly say which primary key a foreign key points to, so the parser fills in `Attribute.references` (`"TargetEntity.pk_name"`) by matching FK names to PK names across connected entities (skipping self-relationships). Unmatched FKs stay `None`.
+- Duplicate entity names raise a `ParseError`, while duplicate attribute names inside an entity are allowed during parsing so rule `R11` can report them.
 
-- PlantUML does not say which PK an FK points to, so the parser fills in `Attribute.references` (as `"Entity.pk_name"`) by matching an FK's name to a PK name on a connected entity. Self-relationships are skipped. An FK with no match keeps `references = None`.
-- Duplicate entity names raise a `ParseError`. Duplicate attribute names inside an entity are not rejected (rule R11 covers them).
-- `..` lines are read as `--`; the model does not store the line style.
+## Setup
 
-## Install
-
-Requires Python 3.10 or newer. The model uses `typing.override`, with a
-`typing_extensions` fallback for Python versions before 3.12.
+Requires Python 3.10+ (tested on Python 3.12+).
 
 ```bash
 python -m venv .venv
@@ -70,104 +62,63 @@ pip install -r requirements.txt
 
 ## Usage
 
-Intended behavior (final flag names are decided when `cli.py` is written):
+Run from the repo root:
 
 ```bash
 python -m validator path/to/diagram.puml --preset strict
 ```
 
-Output is one line per violation, then a verdict:
-
-```txt
-[ERROR] R1  Entity "Order" has no primary key
-[ERROR] R4  Order.customer_id is varchar(20) but references Customer.customer_id (int)
-FAIL (2 violations)
-```
-
-- Each violation line comes from `Violation.__str__`: `[SEVERITY] RULE_ID  message`.
-- A diagram with no violations prints `PASS`.
-- Proposed exit codes: `0` PASS, `1` FAIL, `2` input error (file missing or `ParseError`).
-- `--preset` chooses `lenient` or `strict`, and the default is `strict`.
-- Output is the command line only. There is no JSON report, no annotated PlantUML, and no UI.
+- `--preset`: `lenient` or `strict` (defaults to `strict`).
+- Each violation prints as `[SEVERITY] RULE_ID  message`, followed by `FAIL (<n> violation(s))`, or `PASS` if no violations are found.
+- Exit codes:
+  - `0`: `PASS`
+  - `1`: `FAIL` (one or more violations)
+  - `2`: input, file, syntax (`ParseError`), or config error (written to `stderr`)
 
 ## Rules
 
-A **relationship is one-to-many** if exactly one end is many. The many-end entity is the **child** (holds the FK); the other is the **parent**. An FK's target PK is `fk.references`.
+A relationship is **one-to-many** when one side is "many" (`}|` or `}o` on the left; `|{` or `o{` on the right) and the other side is "one" (`||` or `|o` on the left; `||` or `o|` on the right). The "many" side is the child and the "one" side is the parent.
 
-| ID  | Rule                                                                                                                                                                                                     | Preset           |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| R1  | **Missing primary key.** Entity has no `<<PK>>` attribute.                                                                                                                                               | lenient + strict |
-| R2  | **FK on the wrong side.** In a one-to-many relationship, the parent holds an FK that references a PK of the child.                                                                                       | lenient + strict |
-| R3  | **FK/relationship mismatch.** (a) A relationship (not many-to-many) where neither entity has an FK referencing the other, or (b) an FK whose `references` is `None`. Direction is ignored; R2 owns that. | lenient + strict |
-| R4  | **FK type mismatch.** FK type differs from the PK it references (ignore case and spaces). Skip FKs with no `references`.                                                                                 | lenient + strict |
-| R5  | **Many-to-many with no junction.** A relationship where both ends are many.                                                                                                                              | strict           |
-| R6  | **Mandatory cycle.** A requires B if the marker at B's end is mandatory (`\|\|`, `}\|`, `\|{`). Flag each cycle of requirements, including a self-relationship with a mandatory end.                     | strict           |
-| R7  | **FK marker contradicts relationship.** For an FK in the child of a one-to-many: parent end `\|\|` means the FK needs `*`; parent end `\|o` means it must not have `*`.                     | strict           |
-| R8  | **Duplicate relationship.** Two relationships between the same two entities with identical cardinalities (either direction).                                                                | strict           |
-| R9  | **Orphan entity.** Entity in no relationship (only when the diagram has 2 or more entities).                                                                                                | strict           |
-| R10 | **PK not mandatory.** PK attribute without the `*` marker.                                                                                                                                  | strict           |
-| R11 | **Duplicate attribute name.** Two attributes with the same name in one entity.                                                                                                              | strict           |
+| ID  | Rule                                                                                                                       | Severity | Preset               |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------- |
+| R1  | Missing primary key: entity has no `<<PK>>` attribute.                                                                     | ERROR    | `lenient` + `strict` |
+| R2  | FK on wrong side: parent ("one" side) of a 1:N relationship holds an FK referencing the child's PK.                        | ERROR    | `lenient` + `strict` |
+| R3  | FK/relationship mismatch: non-M:N relationship has no matching FK referencing across it, or an FK has `references = None`. | ERROR    | `lenient` + `strict` |
+| R4  | FK type mismatch: FK type differs from the referenced PK's type (ignoring case and whitespace).                            | ERROR    | `lenient` + `strict` |
+| R5  | Many-to-many without junction: direct relationship with "many" on both ends.                                               | ERROR    | `strict` only        |
+| R6  | Mandatory cycle: circular chain of mandatory relationship requirements (including mandatory self-relationships).           | ERROR    | `strict` only        |
+| R7  | FK mandatory-marker mismatch: child FK in a 1:N relationship is missing `*` for `\|\|` parent or has `*` for `\|o` parent. | ERROR    | `strict` only        |
+| R8  | Duplicate relationship: two relationships between the same entities with identical cardinalities (in either direction).    | WARN     | `strict` only        |
+| R9  | Orphan entity: entity with no relationships (when the diagram has 2+ entities).                                            | WARN     | `strict` only        |
+| R10 | Non-mandatory primary key: `<<PK>>` attribute missing the leading `*` marker.                                              | ERROR    | `strict` only        |
+| R11 | Duplicate attribute name: two or more attributes with the same name in one entity.                                         | ERROR    | `strict` only        |
 
-The same information lives in `configs/rules.yaml`, which is the source for severities.
+Rule definitions and presets live in `results/config/rules.yaml`, `results/config/lenient.yaml`, and `results/config/strict.yaml`.
 
-### Adding a rule
+## Generating Mutated Test Diagrams
 
-- One file per rule in `validator/rules/`, for example `r1_missing_primary_key.py`.
-- A rule is a function that takes a `DiagramModel` and returns a `list[Violation]` (`rule_id`, `severity`, `target`, `message`).
-- Register it in the registry (a dict from rule ID to function) so `validate.py` can look it up.
-- Enable it by adding its ID to `enabled` in a preset file.
-- Add a test file in `tests/` that builds models directly in Python instead of reading `.puml` files.
+To generate single-rule mutated `.puml` files and a `ground_truth.json` manifest from valid diagrams:
 
-### Config files
+```bash
+python -m tools.inject_errors data/benchmark/valid --output-dir data/benchmark/mutated
+```
 
-- `configs/rules.yaml`: catalog of all rules (`id`, `name`, `description`, `severity`, `optional`, `mutation`). The loader can ignore `mutation`; only `tools/inject_errors.py` uses it.
-- `configs/lenient.yaml` and `configs/strict.yaml`: `name`, `description`, and `enabled` (a list of rule IDs).
+Each candidate variant is run against all 11 rules and kept only if it triggers exclusively the intended rule ID, then written back to `.puml` through `validator/writer.py`.
 
-## Proposed pass criteria
+## Tests
 
-- A valid diagram passes if both presets report zero violations.
-- A mutated diagram passes under a preset that enables the intended rule if exactly that rule fires, and nothing else.
-- A mutated diagram passes under a preset that does not enable the intended rule if it reports no violations. This is the expected lenient-vs-strict difference: lenient does not catch R5 and above.
+```bash
+pytest
+```
 
-### Valid diagram constraints (for the generator)
+## Project Layout
 
-These keep valid diagrams free of violations and keep each mutation to a single violation.
-
-- 2 or more entities; entity names unique; attribute names unique within an entity
-- Relationships form a tree (ignoring direction): no cycles, no self-relationships, at most one relationship per pair of entities
-- Only one-to-many relationships: one end `||` or `|o`, many end `o{`
-- Each entity has one PK attribute, marked `*`, with a name unique across the diagram (for example `customer_id`)
-- A child has one FK per relationship, with the same name and type as the parent's PK; the FK has `*` only if the parent end is `||`
-- Many-to-many only through a junction entity: two `||` relationships, its PK is its two FKs (both `*`), and it is never a parent
-- Include some of each: non-PK FKs, junctions, and plain (non-key) attributes, so every mutation has something to hit
-
-### Mutations (for the mutator)
-
-| Rule | Mutation                                                                                                                  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------- |
-| R1   | Strip `<<PK>>` from an entity that is not the parent in any relationship                                                  |
-| R2   | Swap the two cardinality ends of a relationship (`\|\|--o{` becomes `}o--\|\|`)                                           |
-| R3   | Delete the non-PK FK of a relationship, or delete a relationship whose two entities both keep another relationship        |
-| R4   | Change one FK's type to a different type                                                                                  |
-| R5   | Replace a junction entity and its two relationships with a direct `A }o--o{ B` (not `}\|--\|{`, which would also fire R6) |
-| R6   | Change `o{` to `\|{` on a relationship whose one end is `\|\|`                                                            |
-| R7   | Toggle `*` on a non-PK FK                                                                                                 |
-| R8   | Copy a relationship line                                                                                                  |
-| R9   | Add a new entity with only a `*` PK and no relationships                                                                  |
-| R10  | Remove `*` from a PK that is not also an FK                                                                               |
-| R11  | Copy a plain (non-key) attribute inside its entity                                                                        |
-
-Safety net: after mutating, run all rules and keep the diagram only if exactly the intended rule fires.
-
-## Project layout
-
-| Path               | Purpose                                                                                |
-| ------------------ | -------------------------------------------------------------------------------------- |
-| `validator/`       | The tool: `model.py`, `parser.py`, `writer.py`, `validate.py`, `cli.py`, `__main__.py` |
-| `validator/rules/` | One rule per file, plus the registry                                                   |
-| `configs/`         | Rule catalog and the lenient and strict presets (YAML)                                 |
-| `tools/`           | Diagram generation and error-injection scripts                                        |
-| `data/valid/`      | Generated valid diagrams                                                               |
-| `data/mutated/`    | Mutated diagrams and ground truth                                                      |
-| `results/`         | Configuration and output artifacts                                                     |
-| `tests/`           | Parser tests and one test file per rule                                                |
+| Path                                        | Description                                                                                                |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `validator/`                                | Core package (`__init__.py`, `__main__.py`, `cli.py`, `model.py`, `parser.py`, `validate.py`, `writer.py`) |
+| `validator/rules/`                          | Rule registry (`__init__.py`), helpers (`_common.py`), and rules (`r1_*.py`–`r11_*.py`)                    |
+| `results/config/`                           | Rule catalog (`rules.yaml`) and preset configs (`lenient.yaml`, `strict.yaml`)                             |
+| `tools/`                                    | Error-injection script (`inject_errors.py`)                                                                |
+| `data/valid/` & `data/benchmark/valid/`     | Valid baseline `.puml` diagrams                                                                            |
+| `data/mutated/` & `data/benchmark/mutated/` | Mutated `.puml` diagrams and `ground_truth.json` manifests                                                 |
+| `tests/`                                    | `pytest` tests (`test_cli.py`, `test_inject_errors.py`, `test_validate.py`)                                |
